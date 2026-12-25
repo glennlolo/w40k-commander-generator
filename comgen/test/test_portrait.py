@@ -7,12 +7,12 @@ from comgen.enums import Race, Rank, Sex, Subtype
 
 @pytest.fixture
 def params():
-    return {
+    return [{
         "race": Race.astra.title,
         "sex": Sex.male.title,
         "subtype": Subtype.cadian.title,
         "rank": Rank.lieutenant.title,
-    }
+    }]
 
 def testGenerateCadianMalePortrait(params):
-    portrait = Portrait(params)
+    portrait = Portrait(params,True)
