@@ -33,6 +33,7 @@ class Portrait:
             seed (int): The seed for the random number generator. Default is None.
         """
         logger.info(f"Generating portraits for {len(params)} commanders")
+        self.seed = []                  #List to store the seed for each commanders 
         self.databasePaths = []         #Path for each commanders to the database folders
         self.faceFolders = []           #Folders for each commanders faces
         self.faceFiles = []             #Face files for each commanders
@@ -42,12 +43,12 @@ class Portrait:
         self.selectedFaceRowCol = []    #List to store selected face row and column for each commanders
         self.selectedUniformRowCol = [] #List to store selected uniform row and column for each commanders
         self.commandersPortrait = []    #List to store the final portraits for each commanders
-        #initialize the seed and store it in the class
-        self.seed = seed if seed is not None else ord(os.urandom(1))
-        random.seed(self.seed)
-        logger.info(f"\tSeed generated: {self.seed}")
 
         for param in params:
+            #initialize the seed and store it in the class
+            self.seed.append(seed if seed is not None else ord(os.urandom(1)))
+            random.seed(self.seed[-1])
+            logger.info(f"\tSeed generated: {self.seed[-1]}")
             # Get the database files for the commander's portrait based on the provided parameters
             self.selectDatabaseFiles(param)
             # Select a random face image from the database
@@ -147,7 +148,7 @@ class Portrait:
         # Resize the combined image to the final portrait size
         resizeImage = combinedImage.resize((IMAGE_WIDTH, IMAGE_HEIGHT), Image.Resampling.LANCZOS)
         logger.info(f"\tCommander #{len(self.databasePaths)} portrait generated.")
-        if logger.isEnabledFor(logging.DEBUG):
+        if logger.isEnabledFor(logging.INFO):
             resizeImage.show()
         return resizeImage
 

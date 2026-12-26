@@ -54,7 +54,7 @@ def testDebugMode(params, caplog):
     with caplog.at_level(logging.DEBUG):
         portrait = Portrait(params)
         assert caplog.record_tuples[0:6] == [("comgen.portrait", logging.INFO, f"Generating portraits for {len(params)} commanders"),
-                                        ("comgen.portrait", logging.INFO, f"\tSeed generated: {portrait.seed}"),
+                                        ("comgen.portrait", logging.INFO, f"\tSeed generated: {portrait.seed[-1]}"),
                                         ("comgen.portrait", logging.DEBUG, f"\tCommander #1 Selected database path: {portrait.databasePaths[0]}"),
                                         ("comgen.portrait", logging.DEBUG, f"\tCommander #1 Selected face files: {portrait.faceFiles[0]}"),
                                         ("comgen.portrait", logging.DEBUG, f"\tCommander #1 Selected uniform files: {portrait.uniformFiles[0]}"),
@@ -63,3 +63,11 @@ def testDebugMode(params, caplog):
                                                ("comgen.portrait", logging.DEBUG, f"\tCommander #1 Selected uniform image: {portrait.selectedUniformFiles[0]} at row {portrait.selectedUniformRowCol[0][0]} and column {portrait.selectedUniformRowCol[0][1]}")]
         assert caplog.record_tuples[24:26] == [("comgen.portrait", logging.DEBUG, f"Image database size: 1189x725"),
                                                 ("comgen.portrait", logging.INFO, f"\tCommander #1 portrait generated.")]
+
+def testInfoModeMultiPortraits(params, caplog):
+    params_multiple = params * 3  # Generate 3 portraits
+    portraits = Portrait(params_multiple).getPortraits()
+    # Verify that info output is printed to the console
+    caplog.clear()
+    with caplog.at_level(logging.INFO):
+        portrait = Portrait(params_multiple)
