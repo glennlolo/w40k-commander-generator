@@ -21,10 +21,14 @@ DEFAULT_HEAD_PIXEL_UP = 40
 DEFAULT_HEAD_PIXEL_LEFT = 37
 
 class Portrait:
-    def __init__(self, params, debug=False):
+    def __init__(self, params, seed = None,debug=False):
         """
         Initializes the Portrait class to generate a commander's portrait
         on a database of images.
+        Args:
+            params (list): A list of dictionaries containing the commander's attributes (race, sex, subtype, rank)
+            seed (int): The seed for the random number generator. Default is None.
+            debug (bool): Flag to enable debug output. Default is False.
         """
         if debug:
             print(f"Generating portraits for {len(params)} commanders")
@@ -39,7 +43,7 @@ class Portrait:
         self.commandersPortrait = []    #List to store the final portraits for each commanders
         self.debug = debug
         #initialize the seed and store it in the class
-        self.seed = ord(os.urandom(1))
+        self.seed = seed if seed is not None else ord(os.urandom(1))
         random.seed(self.seed)
         if debug:
             print(f"\tSeed generated: {self.seed}")
@@ -54,7 +58,13 @@ class Portrait:
             # Combine the face and uniform images to create the final portrait
             self.commandersPortrait.append(self.combineFaceAndUniform())
 
-
+    def getPortraits(self):
+        """
+        Returns the generated portraits for the commanders.
+        Returns:
+            list: A list of Image objects representing the generated portraits.
+        """
+        return self.commandersPortrait
 
     def selectDatabaseFiles(self,param):
         """
@@ -142,10 +152,12 @@ class Portrait:
         #Using the alpha_composite method to handle transparency in the uniform image
         upper = maxHeight - self.uniformImage.height
         combinedImage.alpha_composite(self.uniformImage, (0, upper))
+        # Resize the combined image to the final portrait size
+        resizeImage = combinedImage.resize((IMAGE_WIDTH, IMAGE_HEIGHT), Image.Resampling.LANCZOS)
         if self.debug:
             print(f"\tCommander #{len(self.databasePaths)} Combined portrait created.")
-            combinedImage.show()
-        return combinedImage
+            resizeImage.show()
+        return resizeImage
 
 
 def drawRandomRowColumn(seed):
