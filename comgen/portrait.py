@@ -103,7 +103,9 @@ class Portrait:
         logger.debug(f"\tCommander #{len(self.databasePaths)} Selected face image: {self.selectedFaceFiles[-1]} at row {row} and column {column}")
         im = Image.open(self.selectedFaceFiles[-1])
         # Return the selected face image based on the random row and column
-        return getImageFromRowColumn(im, row, column)
+        imFace = getImageFromRowColumn(im, row, column)
+        # Recenter the cropped image to remove excess padding and center the content
+        return recenterHead(imFace)
 
     def getRandomUniform(self):
         """
@@ -120,7 +122,9 @@ class Portrait:
         logger.debug(f"\tCommander #{len(self.databasePaths)} Selected uniform image: {self.selectedUniformFiles[-1]} at row {row} and column {column}")
         im = Image.open(self.selectedUniformFiles[-1])
         #Return the selected uniform image based on the random row and column
-        return getImageFromRowColumn(im, row, column)
+        uniformImage = getImageFromRowColumn(im, row, column)
+        #Center uniform. Because does not work with "recenterImage"
+        return recenterTorso(uniformImage)
 
     def combineFaceAndUniform(self):
         """
@@ -191,14 +195,12 @@ def getImageFromRowColumn(im, row, column):
     imCropped = im.crop((left, top, right, bottom))
     if logger.isEnabledFor(logging.DEBUG):
         imCropped.show()
+    
+    return imCropped
 
-    # Recenter the cropped image to remove excess padding and center the content
-    imRecentered = recenterImage(imCropped)
-    return imRecentered
-
-def recenterImage(im):
+def recenterHead(im):
     """
-    Re-centers the image by removing excess padding and centering the content.
+    Re-centers the head by removing excess padding and centering the content.
     Args:
         im (Image): The image object to be re-centered.
     Returns:
@@ -229,4 +231,41 @@ def recenterImage(im):
     if logger.isEnabledFor(logging.DEBUG):
         recenteredIm.show("Image Recentered")
     
+    return recenteredIm
+
+def recenterTorso(im):
+    """
+    Re-centers the torso image by removing excess padding and centering the content.
+    Args:
+        im (Image): The image object to be re-centered.
+    Returns:
+        recenteredIm (Image): The re-centered image object.
+    """
+
+    #Get color of the bottom line othe torso
+    imSize = im.size
+    pixelsData = im.convert("RGB").get_flattened_data()
+    #Not truly taking the bottom line in case if the torso is not fully at the bottom
+    bottomPixels = pixelsData[imSize[0]*imSize[1]-imSize[0]*10:imSize[0]*imSize[1]-imSize[0]*9]
+    #Considering the torso symetric, check the number of pixel to move
+    leftIdc = 0
+    while bottomPixels[leftIdc] == (0,0,0):
+        leftIdc += 1
+    rightIdc = imSize[0]-1
+    while bottomPixels[rightIdc] == (0,0,0):
+        rightIdc -= 1
+    leftDiff = ((imSize[0]-rightIdc)-leftIdc)//2
+    #Loop on the last pixels to see how many bands to remove
+    bottomBands = 0
+    pixelsData = im.get_flattened_data()
+    while pixelsData[imSize[0]*imSize[1]-imSize[0]*bottomBands-imSize[0]//2][3] != 255:
+        bottomBands += 1
+    # Create a new image with a white background
+    recenteredIm = Image.new("RGBA", imSize, (0,0,0,0))
+    # Paste the cropped image onto the new image
+    recenteredIm.paste(im, (leftDiff, bottomBands))
+
+    if logger.isEnabledFor(logging.DEBUG):
+        recenteredIm.show("Image Recentered")
+
     return recenteredIm
