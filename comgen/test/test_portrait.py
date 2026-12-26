@@ -46,3 +46,20 @@ def testMultiplePortraits(params):
     for portrait in portraits:
         assert isinstance(portrait, Image.Image)
         assert portrait.size == (IMAGE_WIDTH, IMAGE_HEIGHT)
+
+def testDebugMode(params, caplog):
+    portraits = Portrait(params).getPortraits()
+    # Verify that debug output is printed to the console
+    caplog.clear()
+    with caplog.at_level(logging.DEBUG):
+        portrait = Portrait(params)
+        assert caplog.record_tuples[0:6] == [("comgen.portrait", logging.INFO, f"Generating portraits for {len(params)} commanders"),
+                                        ("comgen.portrait", logging.INFO, f"\tSeed generated: {portrait.seed}"),
+                                        ("comgen.portrait", logging.DEBUG, f"\tCommander #1 Selected database path: {portrait.databasePaths[0]}"),
+                                        ("comgen.portrait", logging.DEBUG, f"\tCommander #1 Selected face files: {portrait.faceFiles[0]}"),
+                                        ("comgen.portrait", logging.DEBUG, f"\tCommander #1 Selected uniform files: {portrait.uniformFiles[0]}"),
+                                        ("comgen.portrait", logging.DEBUG, f"\tCommander #1 Selected face image: {portrait.selectedFaceFiles[0]} at row {portrait.selectedFaceRowCol[0][0]} and column {portrait.selectedFaceRowCol[0][1]}")]
+        assert caplog.record_tuples[14:16] == [("comgen.portrait", logging.DEBUG, f"Image database size: 658x533"),
+                                               ("comgen.portrait", logging.DEBUG, f"\tCommander #1 Selected uniform image: {portrait.selectedUniformFiles[0]} at row {portrait.selectedUniformRowCol[0][0]} and column {portrait.selectedUniformRowCol[0][1]}")]
+        assert caplog.record_tuples[24:26] == [("comgen.portrait", logging.DEBUG, f"Image database size: 1189x725"),
+                                                ("comgen.portrait", logging.INFO, f"\tCommander #1 portrait generated.")]
