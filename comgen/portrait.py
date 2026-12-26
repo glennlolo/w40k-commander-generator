@@ -72,10 +72,10 @@ class Portrait:
         param: A dictionary containing the commander's attributes (race, sex, subtype, rank)
         """
         # Select the database of images based on the race of the commander
-        self.databasePaths.append(f"{DATABASE_PATH}/{param['race'].replace(' ', '')}")
+        self.databasePaths.append(f"{DATABASE_PATH}/{param['race'].title.replace(' ', '')}")
         logger.debug(f"\tCommander #{len(self.databasePaths)} Selected database path: {self.databasePaths[-1]}")
         #Select Face folder according to the sex of the commander
-        if param['sex'] == comgen.enums.Sex.male.title:
+        if param['sex'] == comgen.enums.Sex.male:
             self.faceFolders.append(f"{FACE_FOLDER}/Male")
         else:
             self.faceFolders.append(f"{FACE_FOLDER}/Female")
@@ -85,7 +85,7 @@ class Portrait:
         
         #Select Uniform file according to the rank of the commander
         files = os.listdir(f"{self.databasePaths[-1]}/{UNIFORM_FOLDER}")
-        self.uniformFiles.append([f for f in files if param['rank'].replace(' ', '') in f])
+        self.uniformFiles.append([f for f in files if param['rank'].title.replace(' ', '') in f])
         logger.debug(f"\tCommander #{len(self.databasePaths)} Selected uniform files: {self.uniformFiles[-1]}")
 
     def getRandomFace(self):

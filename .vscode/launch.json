@@ -20,6 +20,15 @@
             "program": "${workspaceFolder}/bin/comgen",
             "console": "integratedTerminal",
             "args": "--race 'Astra Militarum'"
+        },
+        {
+            
+            "name": "Debug Portraits ComGen",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/comgen",
+            "console": "integratedTerminal",
+            "args": "--race 'Astra Militarum' --sex 'Male' --rank 'Lieutenant' --batch 9"
         }
     ]
 }

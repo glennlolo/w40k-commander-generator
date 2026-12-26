@@ -2,6 +2,7 @@ import random
 import logging
 import pprint
 from comgen.enums import Race, Rank, Sex, Subtype
+from comgen.portrait import Portrait
 
 logger = logging.getLogger(__name__)
 
@@ -28,16 +29,22 @@ class ComGen:
         Returns:
             list: Return a list of `ComGen` object containing all the commanders attributes 
         """
+        self.portraits = []  #Each commanders portrait object
 
         params = self.getCommandersParams(options)
 
-    def generateCommander(self, params):
+        self.generateCommanders(params)
+
+    def generateCommanders(self, params):
         """
-        Generates a commander based on the provided parameters.
+        Generate each commanders based on the provided parameters.
         
         Returns:
             dict: A dictionary containing the generated commander's attributes
         """
+        #Generate the Commanders Portrait
+        self.portraits = Portrait(params)
+        
 
     def getCommandersParams(self, options):
         """
