@@ -1,4 +1,4 @@
-from numpy import random
+from numpy import random, array, uint8
 from PIL import Image
 import logging
 
@@ -18,8 +18,8 @@ IMAGE_WIDTH = 177
 IMAGE_HEIGHT = 194
 # Default head placement for portrait generation
 DEFAULT_BACKGROUND_COLOR = (218, 220, 224, 255)
-DEFAULT_HEAD_PIXEL_UP = 40
-DEFAULT_HEAD_PIXEL_LEFT = 37
+DEFAULT_HEAD_PIXEL_UP = 35
+DEFAULT_HEAD_PIXEL_LEFT = 40
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +105,9 @@ class Portrait:
         # Return the selected face image based on the random row and column
         imFace = getImageFromRowColumn(im, row, column)
         # Recenter the cropped image to remove excess padding and center the content
-        return recenterHead(imFace)
+        faceRecentered = recenterHead(imFace)
+        # Extend the head neck
+        return extendHead(faceRecentered)
 
     def getRandomUniform(self):
         """
@@ -142,7 +144,7 @@ class Portrait:
         # Create a new commander with a white background to paste the uniform and face images onto
         combinedImage = Image.new("RGBA", (maxWidth, maxHeight), DEFAULT_BACKGROUND_COLOR)
         # Paste the face image onto the combined image
-        upper = maxHeight - self.faceImage.height - DEFAULT_HEAD_PIXEL_UP
+        upper = maxHeight - self.faceImage.height
         left = DEFAULT_HEAD_PIXEL_LEFT
         combinedImage.alpha_composite(self.faceImage, (left, upper))
         # Paste the uniform image onto the combined image
@@ -260,7 +262,7 @@ def recenterTorso(im):
     pixelsData = im.get_flattened_data()
     while pixelsData[imSize[0]*imSize[1]-imSize[0]*bottomBands-imSize[0]//2][3] != 255:
         bottomBands += 1
-    # Create a new image with a white background
+    # Create a new image with a transparent background
     recenteredIm = Image.new("RGBA", imSize, (0,0,0,0))
     # Paste the cropped image onto the new image
     recenteredIm.paste(im, (leftDiff, bottomBands))
@@ -269,3 +271,25 @@ def recenterTorso(im):
         recenteredIm.show("Image Recentered")
 
     return recenteredIm
+
+def extendHead(im):
+    """
+    Extend head neck in order to make junction with collar uniforms
+    Args:
+        im (Image): the head image to extend
+    Returns:
+        extendedIm (Image): the head image extended
+    """
+    # Create the extended picture
+    imSize = im.size
+    extendedIm = Image.new("RGBA", (imSize[0],imSize[1]+DEFAULT_HEAD_PIXEL_UP), (0,0,0,0))
+    # Copy the head in the picture
+    extendedIm.alpha_composite(im,(0,0))
+    # Get the 3rd bottom line of the head
+    pixelsData = im.get_flattened_data()
+    bottomPixels = pixelsData[imSize[0]*imSize[1]-imSize[0]*6:imSize[0]*imSize[1]-imSize[0]*5]
+    # Extend the neck not fully, in order to not overpass the uniform
+    neckPixels = array(bottomPixels*(DEFAULT_HEAD_PIXEL_UP-10),dtype=uint8).reshape(DEFAULT_HEAD_PIXEL_UP-10,imSize[0],4)
+    neckExtension = Image.fromarray(neckPixels,"RGBA")
+    extendedIm.alpha_composite(neckExtension,(0,imSize[1]-6))
+    return extendedIm
