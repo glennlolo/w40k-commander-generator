@@ -24,18 +24,14 @@ class ComGen:
         Generate commanders portraits and names based on the provided parameters.        
         
         Args:
-            params (collection): Generation options provided
-        
-        Returns:
-            list: Return a list of `ComGen` object containing all the commanders attributes 
+            options (collection): Generation options provided
         """
+        self.params = []     #Eacg commanders params
         self.portraits = []  #Each commanders portrait object
 
-        params = self.getCommandersParams(options)
+        self.params = self.getCommandersParams(options)
 
-        self.generateCommanders(params)
-
-    def generateCommanders(self, params):
+    def generateCommanders(self):
         """
         Generate each commanders based on the provided parameters.
         
@@ -43,7 +39,7 @@ class ComGen:
             dict: A dictionary containing the generated commander's attributes
         """
         #Generate the Commanders Portrait
-        self.portraits = Portrait(params)
+        self.portraits = Portrait(self.params)
         
 
     def getCommandersParams(self, options):

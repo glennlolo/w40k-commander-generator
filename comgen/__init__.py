@@ -20,7 +20,8 @@ def generate(options):
     else:
         logging.basicConfig(format='%(message)s', level=logging.INFO)
 
-    com_gen = ComGen(options)
+    comGen = ComGen(options)
+    comGen.generateCommanders()
 
 def exportCommanders(commanders, export_type):
     """
